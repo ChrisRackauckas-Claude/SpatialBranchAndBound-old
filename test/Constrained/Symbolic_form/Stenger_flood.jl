@@ -1,5 +1,5 @@
 using ModelingToolkit, Symbolics, OptimizationMOI, Ipopt
-using OptimalUncertaintyQuantification
+using SpatialBranchAndBound
 
 unks = Symbolics.@variables begin
     x[1:2], [bounds=(49.0,51.0)]
@@ -16,7 +16,7 @@ sys = OptimizationSystem(
 sys = structural_simplify(sys)
 prob = OptimizationProblem(sys, unknowns(sys) .=> [50.0,50.5,0.25], [], cons_j=true, cons_h=true, grad = true, hess = true)#, nanmath = false)
 
-using OptimalUncertaintyQuantification
+using SpatialBranchAndBound
 
 ipopt_silent = OptimizationMOI.MOI.OptimizerWithAttributes(Ipopt.Optimizer,"print_level" => 0)
 alg = SpatialBABOptimizer(;

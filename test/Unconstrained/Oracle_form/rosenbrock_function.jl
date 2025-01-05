@@ -1,4 +1,4 @@
-using Optimization, OptimalUncertaintyQuantification
+using Optimization, SpatialBranchAndBound
 using Plots
 using Test
 using ForwardDiff 
