@@ -19,8 +19,8 @@ prob = OptimizationProblem(opt_f, x0, [], lb = xL, ub = xU, lcons = [0.0, -Inf],
 
 #sol_local = solve(prob, Ipopt.Optimizer())
 
-# %%: using OptimalUncertaintyQuantification: 
-using OptimalUncertaintyQuantification
+# %%: using SpatialBranchAndBound: 
+using SpatialBranchAndBound
 
 ipopt_silent = OptimizationMOI.MOI.OptimizerWithAttributes(Ipopt.Optimizer,"print_level" => 0)
 alg = SpatialBABOptimizer(;
