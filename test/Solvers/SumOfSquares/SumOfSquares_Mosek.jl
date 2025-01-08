@@ -2,7 +2,7 @@ using Pkg
 
 if abspath(Base.active_project()) == abspath(joinpath(pwd(), "Project.toml"))
     Pkg.develop(url = abspath(joinpath(@__DIR__, "../../../../SpatialBranchAndBound.jl")))
-end
+end # else calling from a repo with SBAB
 
 include(joinpath(@__DIR__, "../../Problems/all_problems.jl" )) 
 # Note clash of @variables
@@ -43,14 +43,19 @@ mtk_var_names = getproperty.(mtk_unknowns, :name)
 polyvars = eval(expr) =#
 
 # Default ordering types (as used by the @polyvar macro)
-default_var_order   = DynamicPolynomials.Commutative{DynamicPolynomials.CreationOrder}
+#= default_var_order   = DynamicPolynomials.Commutative{DynamicPolynomials.CreationOrder}
 default_monom_order = DynamicPolynomials.Graded{DynamicPolynomials.LexOrder}
 default_complex_kind = DynamicPolynomials.REAL
-
 
 polyvars = [DynamicPolynomials.Variable(String(v), default_var_order, default_monom_order, default_complex_kind) for v in mtk_var_names]
 
 vars_sub = Dict(mtk_unknowns .=> polyvars)
+ =#
+
+# Trying with @polyvar but vector version 
+@polyvar poly_x[1:length(mtk_unknowns)]
+
+vars_sub = Dict(mtk_unknowns[i] => poly_x[i] for i in 1:length(mtk_unknowns))
 
 obj_mtk = MTK.get_op(prob.f.sys)
 obj_poly = MTK.substitute(obj_mtk, vars_sub)
@@ -89,6 +94,23 @@ else
     K = basic_semialgebraic_set(algebraic_set(equality_cons_poly), geq_inequality_cons_poly)
 end
 
+
+using JuMP
+using MosekTools
+solver = OptimizationMOI.MOI.OptimizerWithAttributes(Mosek.Optimizer,"QUIET" => true, "INTPNT_CO_TOL_DFEAS" => 1e-7)
+
+function solve_SOS(; solver, obj, domain, maxdegree)
+    model = SOSModel(solver)
+    JuMP.@variable(model, α)
+    @objective(model, Max, α)
+    @constraint(model, c, obj >= α, domain = domain, maxdegree = maxdegree)
+    optimize!(model)
+    return model
+end
+
+model = solve_SOS(; solver = solver, obj = obj_poly, domain = K, maxdegree = 2)
+
+#= 
 @polyvar x1 x2 x3 x4 x5 x6 x7 x8
 
 inequality_vec = [
@@ -118,29 +140,7 @@ inequality_vec = [
     1000 - x8
 ]
 
-K2 = basic_semialgebraic_set(FullSpace(), inequality_vec)
+p1 = inequality_vec[1]
+K2 = basic_semialgebraic_set(FullSpace(), inequality_vec) =#
 
-# Trying with @polyvar but vector version 
-@polyvar poly_x[1:length(mtk_unknowns)]
-
-vars_sub = Dict(mtk_unknowns[i] => poly_x[i] for i in 1:length(mtk_unknowns))
-
-geq_inequality_cons_poly_float = DynamicPolynomials.Polynomial{
-    DynamicPolynomials.Commutative{DynamicPolynomials.CreationOrder},
-    DynamicPolynomials.Graded{DynamicPolynomials.LexOrder},
-    Float64
-}.(geq_inequality_cons_poly)
-
-
-K2 = basic_semialgebraic_set(FullSpace(),  geq_inequality_cons_poly)
-
-typeof( geq_inequality_cons_poly)
-
-typeof(inequality_vec)
-
-function Base.convert(::Type{DynamicPolynomials.Polynomial{V,M,T}}, p::DynamicPolynomials.Polynomial{V,M}) where {V,M,T}
-    # 1) Convert each coefficient to type `T`
-    coeffs_converted = T.(p.a)
-    # 2) Build a new polynomial using the existing monomial vector
-    return DynamicPolynomials.Polynomial{V,M,T}(coeffs_converted, p.x)
-end
+map(i -> typeof(inequality_vec[i]) == typeof(geq_inequality_cons_poly[i]), 1:length(inequality_vec))
