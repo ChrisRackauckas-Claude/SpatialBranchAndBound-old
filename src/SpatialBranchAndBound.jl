@@ -19,8 +19,8 @@ abstract type AbstractLBDRoutine end
 export IntervalLBD
 include("LowerBounding/IntervalLBD.jl")
 
-#= export McCormickLP
-include("LowerBounding/McCormickLP.jl") =#
+
+include("LowerBounding/extension_defs.jl")
 
 # Upper Bounding Routines:
 export IntervalMidPoint

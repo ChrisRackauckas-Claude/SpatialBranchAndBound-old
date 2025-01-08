@@ -1,12 +1,6 @@
 module McCormickLPSpatialBranchAndBoundExt    
     using McCormick, SpatialBranchAndBound
-
-    export McCormickLP
-    struct McCormickLP{A, B} <: AbstractLBDRoutine
-        alg::A  # Can be any alg compatible with Optimization.jl
-        num_linearizations::B
-    end
-
+    using Optimization
 
     # x is the query point: 
     # Using differentiable McCormick relaxations: 
@@ -94,14 +88,14 @@ module McCormickLPSpatialBranchAndBoundExt
         OptimizationProblem(MC_LP_fun, u0, prob.p; lb, ub, lcons, ucons) 
     end
 
-    function SpatialBranchAndBound.get_LBD(prob, host_set, LBD_routine::McCormickLP{A, B}) where {A, B}
+    function SpatialBranchAndBound.get_LBD(prob, host_set, LBD_routine::SpatialBranchAndBound.McCormickLP{A, B}) where {A, B}
         MC_LP_prob = construct_MC_LBP(prob, host_set, LBD_routine.num_linearizations)
         sol_lbd = solve(MC_LP_prob, LBD_routine.alg)
         if SciMLBase.successful_retcode(sol_lbd)
             @debug "LBD: $(only(sol_lbd.objective))"
-            return SubProblemSolution(OPTIMAL, only(sol_lbd.objective), sol_lbd.u[1:end-1])
+            return SpatialBranchAndBound.SubProblemSolution(SpatialBranchAndBound.OPTIMAL, only(sol_lbd.objective), sol_lbd.u[1:end-1])
         end
-        return DefaultSubProblemSolution()
+        return SpatialBranchAndBound.DefaultSubProblemSolution()
     end
 end
 
