@@ -88,3 +88,59 @@ if length(equality_cons_poly) == 0
 else
     K = basic_semialgebraic_set(algebraic_set(equality_cons_poly), geq_inequality_cons_poly)
 end
+
+@polyvar x1 x2 x3 x4 x5 x6 x7 x8
+
+inequality_vec = [
+    1 - 0.0025 * (x4 + x6)
+    1 - 0.0025 * (-x4 + x5 + x7)
+    1 - 0.01 * (-x5 + x8)
+    250000/3 - (100x1 - x1 * x6 + 8333.33252x4)
+    0 - (x2 * x4 - x2 * x7 - 1250x4 + 1250x5)
+    0 - (x3 * x5 - x3 * x8 - 2500x5 + 1250000)
+    
+    # Bounds: 
+    x1 - 100
+    10000 - x1
+    x2 - 1000
+    10000 - x2
+    x3 - 1000
+    10000 - x3
+    x4 - 10
+    1000 - x4
+    x5 - 10
+    1000 - x5
+    x6 - 10
+    1000 - x6
+    x7 - 10
+    1000 - x7
+    x8 - 10
+    1000 - x8
+]
+
+K2 = basic_semialgebraic_set(FullSpace(), inequality_vec)
+
+# Trying with @polyvar but vector version 
+@polyvar poly_x[1:length(mtk_unknowns)]
+
+vars_sub = Dict(mtk_unknowns[i] => poly_x[i] for i in 1:length(mtk_unknowns))
+
+geq_inequality_cons_poly_float = DynamicPolynomials.Polynomial{
+    DynamicPolynomials.Commutative{DynamicPolynomials.CreationOrder},
+    DynamicPolynomials.Graded{DynamicPolynomials.LexOrder},
+    Float64
+}.(geq_inequality_cons_poly)
+
+
+K2 = basic_semialgebraic_set(FullSpace(),  geq_inequality_cons_poly)
+
+typeof( geq_inequality_cons_poly)
+
+typeof(inequality_vec)
+
+function Base.convert(::Type{DynamicPolynomials.Polynomial{V,M,T}}, p::DynamicPolynomials.Polynomial{V,M}) where {V,M,T}
+    # 1) Convert each coefficient to type `T`
+    coeffs_converted = T.(p.a)
+    # 2) Build a new polynomial using the existing monomial vector
+    return DynamicPolynomials.Polynomial{V,M,T}(coeffs_converted, p.x)
+end
