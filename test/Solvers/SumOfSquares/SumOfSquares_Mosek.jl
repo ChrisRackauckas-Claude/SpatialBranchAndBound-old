@@ -38,20 +38,6 @@ prob = polynomial_problems["HockSchittkowski"]
 mtk_unknowns = MTK.get_unknowns(prob.f.sys)
 mtk_var_names = getproperty.(mtk_unknowns, :name)
 
-
-#= expr = Expr(:macrocall, Symbol("@polyvar"), mtk_var_names...)
-polyvars = eval(expr) =#
-
-# Default ordering types (as used by the @polyvar macro)
-#= default_var_order   = DynamicPolynomials.Commutative{DynamicPolynomials.CreationOrder}
-default_monom_order = DynamicPolynomials.Graded{DynamicPolynomials.LexOrder}
-default_complex_kind = DynamicPolynomials.REAL
-
-polyvars = [DynamicPolynomials.Variable(String(v), default_var_order, default_monom_order, default_complex_kind) for v in mtk_var_names]
-
-vars_sub = Dict(mtk_unknowns .=> polyvars)
- =#
-
 # Trying with @polyvar but vector version 
 @polyvar poly_x[1:length(mtk_unknowns)]
 
@@ -108,7 +94,15 @@ function solve_SOS(; solver, obj, domain, maxdegree)
     return model
 end
 
-model = solve_SOS(; solver = solver, obj = obj_poly, domain = K, maxdegree = 2)
+model = solve_SOS(; solver = solver, obj = obj_poly, domain = K, maxdegree = 8)
+solution_summary(model)
+
+termination_status(model) == JuMP.OPTIMAL
+objective_value(model)
+
+v = moment_matrix(model[:c])
+atomic_measure(v, 1e-3)
+value.(poly_x)
 
 #= 
 @polyvar x1 x2 x3 x4 x5 x6 x7 x8
@@ -144,3 +138,5 @@ p1 = inequality_vec[1]
 K2 = basic_semialgebraic_set(FullSpace(), inequality_vec) =#
 
 map(i -> typeof(inequality_vec[i]) == typeof(geq_inequality_cons_poly[i]), 1:length(inequality_vec))
+
+# Need to add constraints for the host set: 

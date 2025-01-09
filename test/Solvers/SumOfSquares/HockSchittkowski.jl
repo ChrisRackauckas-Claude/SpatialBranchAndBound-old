@@ -129,6 +129,9 @@ set_attribute(model, "INTPNT_CO_TOL_DFEAS", 1e-7)
 
 model2 = solve(2, solver)
 
+ν2 = moment_matrix(model2[:c])
+η = atomic_measure(ν2, 1e-3) # Returns nothing as the dual is not atomic
+
 # Using clarabel: 
 using Clarabel
 solver = Clarabel.Optimizer
