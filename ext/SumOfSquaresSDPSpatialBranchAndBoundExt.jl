@@ -7,6 +7,8 @@ module SumOfSquaresSDPSpatialBranchAndBoundExt
     using ModelingToolkit, Symbolics
     const MTK = ModelingToolkit
 
+    using SpatialBranchAndBound
+
     function solve_SOS(; solver, obj, domain, maxdegree)
         model = SOSModel(solver)
         JuMP.@variable(model, α)
@@ -58,12 +60,13 @@ module SumOfSquaresSDPSpatialBranchAndBoundExt
             K = basic_semialgebraic_set(algebraic_set(equality_cons_poly), geq_inequality_cons_poly)
         end
 
-        model = solve_SOS(; solver = solver, obj = obj_poly, domain = K, maxdegree = 2)
+        model = solve_SOS(; solver = LBD_routine.alg, obj = obj_poly, domain = K, maxdegree = 2)
 
         if termination_status(model) == JuMP.OPTIMAL
             lbd_bound = objective_value(model)
             return SpatialBranchAndBound.SubProblemSolution(; retcode = SpatialBranchAndBound.OPTIMAL, bound = lbd_bound, solution = NaN)
         end
+        @debug "Lower bound routine failed"
         return SpatialBranchAndBound.DefaultSubProblemSolution()
     end
 end

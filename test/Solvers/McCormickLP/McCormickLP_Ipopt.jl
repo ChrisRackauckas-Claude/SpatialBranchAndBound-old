@@ -17,7 +17,7 @@ alg = SpatialBABOptimizer(;
     branching_strategy = BreadthFirstSearch(),
     node_selection_strategy = HighestLBD(),
     termination_criterion = CompleteEpsilonTol(),
-    max_iters = 200,
+    max_iters = 20,
     abstol =  1e-2
 )
 
@@ -28,5 +28,6 @@ all_solutions = Dict()
 for (name, prob) in all_problems
     @info "Solving $name with McCormickLP lower bounding"
     global_sol, bab_tree = SpatialBranchAndBound.global_solve(prob, alg)
+    @info "Solution of $name: UBD: $(bab_tree.global_ubd), LBD: $(bab_tree.global_lbd)"
     all_solutions[name] = (; global_sol, bab_tree)
 end

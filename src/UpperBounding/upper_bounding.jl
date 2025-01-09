@@ -7,7 +7,7 @@ end
 
 # Function without wrapper for any alg compatible with Optimization.jl
 function get_UBD(prob::OptimizationProblem, host_set, alg)
-    _prob = remake(prob; lb = inf.(host_set), ub = sup.(host_set), u0 = collect(mid(host_set)))
+    _prob = remake(prob; lb = inf.(host_set), ub = sup.(host_set), u0 = collect(mid.(host_set)))
     sol_ubd = solve(_prob, alg)
     if SciMLBase.successful_retcode(sol_ubd)
         @debug "UBD: $(only(sol_ubd.objective))"
@@ -18,8 +18,8 @@ end
 
 function get_UBD(prob::OptimizationProblem, host_set, ::IntervalMidPoint)
     (isnothing(prob.lcons) && isnothing(prob.ucons)) || error("IntervalMidPoint does not support constrained problems")
-    sol_u = mid(host_set)
-    sol_ubd = prob.f(mid(host_set), prob.p)
+    sol_u = mid.(host_set)
+    sol_ubd = prob.f(mid.(host_set), prob.p)
     @debug "UBD: $(sol_ubd)"
     return SubProblemSolution(FEASIBLE, sol_ubd, sol_u)
 end

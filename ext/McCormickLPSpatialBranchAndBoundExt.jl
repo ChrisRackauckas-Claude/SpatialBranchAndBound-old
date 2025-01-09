@@ -76,7 +76,7 @@ module McCormickLPSpatialBranchAndBoundExt
             end
         end
 
-        u0 = collect(mid(host_set))
+        u0 = collect(mid.(host_set))
         push!(u0, MC_f_out_vec[1].Intv.hi)
         
         lb, ub = collect(inf.(host_set)), collect(sup.(host_set))

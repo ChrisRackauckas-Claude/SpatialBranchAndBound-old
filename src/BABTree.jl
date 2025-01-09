@@ -20,7 +20,14 @@ end
 
 # To allow switch to IntervalArithmetic >v0.22 after IntervalBox is deprecated
 function construct_root_host_set(prob::OptimizationProblem)
-    IntervalBox(prob.lb, prob.ub)
+    try 
+        host_set = interval(prob.lb, prob.ub)
+        return host_set
+    catch e
+        @warn "Using IntervalBox with IntervalArithmetic at  v0.20"
+        host_set = IntervalBox(prob.lb, prob.ub)
+        return host_set
+    end
 end
 
 # 1. Construct Initial B&B tree:
