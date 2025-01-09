@@ -84,6 +84,14 @@ sysRed = structural_simplify(abelsys)
 
 prob = OptimizationProblem(sysRed, unknowns(sysRed) .=> 150.0, [], cons_j=true, cons_h=true, grad = true, hess = true)
 
+if isdefined(Main, :all_problems)
+    all_problems["abel"] = prob
+    polynomial_problems["abel"] = prob
+    @info "abel added to problem lists"
+else
+    @info "abel not added to problem lists"
+end
+#= 
 using SpatialBranchAndBound
 
 ipopt_silent = OptimizationMOI.MOI.OptimizerWithAttributes(Ipopt.Optimizer,"print_level" => 0)
@@ -141,4 +149,4 @@ substitute(obj, solution)
 for i in eqns
     lhs = substitute(i.lhs, solution)
     @show lhs, i.rhs
-end
+end =#

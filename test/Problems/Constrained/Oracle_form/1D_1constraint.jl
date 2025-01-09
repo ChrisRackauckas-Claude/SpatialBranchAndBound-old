@@ -16,22 +16,11 @@ cons(res, x, p = nothing) = (res .= (x[1] + 1)*(3 − x[1]))
 optprob = OptimizationFunction(f, Optimization.AutoForwardDiff(), cons = cons)
 prob = OptimizationProblem(optprob, x0, [], lb = xL, ub = xU, lcons = [-Inf], ucons = [0.0])
 
-#sol = solve(prob, Ipopt.Optimizer())
+if isdefined(Main, :polynomial_problems) && isdefined(Main, :all_problems)
+    polynomial_problems["1D1constraint"] = prob
+    all_problems["1D1constraint"] = prob
+    @info "1D1constraint added to problem lists"
+else
+    @info "1D1constraint not added to problem lists"
+end
 
-# %% 
-using SpatialBranchAndBound
-#exportall(SpatialBranchAndBound)
-
-ipopt_silent = OptimizationMOI.MOI.OptimizerWithAttributes(Ipopt.Optimizer,"print_level" => 0)
-alg = SpatialBABOptimizer(;
-    LBD_routine = McCormickLP(ipopt_silent, 3),
-    UBD_routine = ipopt_silent,
-    branching_strategy = BreadthFirstSearch(),
-    node_selection_strategy = HighestLBD(),
-    termination_criterion = CompleteEpsilonTol(),
-    max_iters = 1000,
-    abstol =  1e-6
-)
-
-#ENV["JULIA_DEBUG"] = "SpatialBranchAndBound"
-global_sol, bab_tree = SpatialBranchAndBound.global_solve(prob, alg)

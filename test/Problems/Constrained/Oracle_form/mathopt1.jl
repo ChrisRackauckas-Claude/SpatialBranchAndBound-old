@@ -17,26 +17,10 @@ cons(res, x, p=nothing) = (res .= [
 opt_f = OptimizationFunction(obj_f, Optimization.AutoForwardDiff(), cons = cons)
 prob = OptimizationProblem(opt_f, x0, [], lb = xL, ub = xU, lcons = [0.0, -Inf], ucons = [0.0, 25])
 
-#sol_local = solve(prob, Ipopt.Optimizer())
-
-# %%: using SpatialBranchAndBound: 
-using SpatialBranchAndBound
-
-ipopt_silent = OptimizationMOI.MOI.OptimizerWithAttributes(Ipopt.Optimizer,"print_level" => 0)
-alg = SpatialBABOptimizer(;
-    LBD_routine = McCormickLP(ipopt_silent, 40),
-    UBD_routine = ipopt_silent,
-    branching_strategy = BreadthFirstSearch(),
-    node_selection_strategy = HighestLBD(),
-    termination_criterion = CompleteEpsilonTol(),
-    max_iters = 200,
-    abstol =  1e-2
-)
-
-try global_sol, bab_tree = SpatialBranchAndBound.global_solve(prob, alg)
-catch e
-    @warn "Failed to solve the problem"
+if isdefined(Main, :polynomial_problems) && isdefined(Main, :all_problems)
+    polynomial_problems["MathOpt1"] = prob
+    all_problems["MathOpt1"] = prob
+    @info "MathOpt1 added to problem lists"
+else
+    @info "MathOpt1 not added to problem lists"
 end
-
-
-

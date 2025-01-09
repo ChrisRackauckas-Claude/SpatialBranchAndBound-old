@@ -12,20 +12,10 @@ cons(res, x, p) = (res .= [x[1]^2 + x[2]^2, x[1] * x[2]])
 opt_f = OptimizationFunction(rosenbrock, Optimization.AutoForwardDiff(), cons = cons)
 prob = OptimizationProblem(opt_f, x0, _p, lb = xL, ub = xU, lcons = [-Inf, -1.0], ucons = [0.8, 2.0])
 
-# %%: using SpatialBranchAndBound: 
-using SpatialBranchAndBound
-
-ipopt_silent = OptimizationMOI.MOI.OptimizerWithAttributes(Ipopt.Optimizer,"print_level" => 0)
-alg = SpatialBABOptimizer(;
-    LBD_routine = McCormickLP(ipopt_silent, 40),
-    UBD_routine = ipopt_silent,
-    branching_strategy = BreadthFirstSearch(),
-    node_selection_strategy = HighestLBD(),
-    termination_criterion = CompleteEpsilonTol(),
-    max_iters = 200,
-    abstol =  1e-2
-)
-
-#ENV["JULIA_DEBUG"] = "SpatialBranchAndBound"
-
-global_sol, bab_tree = SpatialBranchAndBound.global_solve(prob, alg)
+if isdefined(Main, :polynomial_problems) && isdefined(Main, :all_problems)
+    polynomial_problems["ConstrainedRosenbrock"] = prob
+    all_problems["ConstrainedRosenbrock"] = prob
+    @info "ConstrainedRosenbrock added to problem lists"
+else
+    @info "ConstrainedRosenbrock not added to problem lists"
+end

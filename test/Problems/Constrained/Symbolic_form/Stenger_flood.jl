@@ -16,23 +16,9 @@ sys = OptimizationSystem(
 sys = structural_simplify(sys)
 prob = OptimizationProblem(sys, unknowns(sys) .=> [50.0,50.5,0.25], [], cons_j=true, cons_h=true, grad = true, hess = true)#, nanmath = false)
 
-using SpatialBranchAndBound
-
-ipopt_silent = OptimizationMOI.MOI.OptimizerWithAttributes(Ipopt.Optimizer,"print_level" => 0)
-alg = SpatialBABOptimizer(;
-    LBD_routine = McCormickLP(ipopt_silent, 12),
-    UBD_routine = ipopt_silent,
-    branching_strategy = BreadthFirstSearch(),
-    node_selection_strategy = HighestLBD(),
-    termination_criterion = CompleteEpsilonTol(),
-    max_iters = 1000,
-    abstol =  1e-2
-)
-
-#ENV["JULIA_DEBUG"] = "SpatialBranchAndBound"
-
-try 
-    global_sol, bab_tree = SpatialBranchAndBound.global_solve(prob, alg)
-catch e
-    @warn "Failed to solve the problem $e"
+if isdefined(Main, :all_problems)
+    all_problems["StengerFlood"] = prob
+    @info "StengerFlood added to problem lists"
+else
+    @info "StengerFlood not added to problem lists"
 end

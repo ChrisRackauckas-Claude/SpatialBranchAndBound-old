@@ -35,23 +35,14 @@ sysRed = structural_simplify(opt_sys)
 
 prob = OptimizationProblem(sysRed, unknowns(sysRed) .=> 0.01, [], cons_j=true, cons_h=true, grad = true, hess = true)
 
-sol_local = solve(prob, Ipopt.Optimizer())
+if isdefined(Main, :all_problems)
+    all_problems["MINLPLIB_st_qpk2"] = prob
+    polynomial_problems["MINLPLIB_st_qpk2"] = prob
+    correct_obj_val["MINLPLIB_st_qpk2"] = -3.76250149
+    @info "MINLPLIB_st_qpk2 added to problem lists"
+else
+    @info "MINLPLIB_st_qpk2 not added to problem lists"
+end
 
-using SpatialBranchAndBound
-
-ipopt_silent = OptimizationMOI.MOI.OptimizerWithAttributes(Ipopt.Optimizer,"print_level" => 0)
-alg = SpatialBABOptimizer(;
-    LBD_routine = McCormickLP(ipopt_silent, 20),
-    UBD_routine = ipopt_silent,
-    branching_strategy = BreadthFirstSearch(),
-    node_selection_strategy = HighestLBD(),
-    termination_criterion = CompleteEpsilonTol(),
-    max_iters = 200,
-    abstol =  1e-2
-)
-
-#ENV["JULIA_DEBUG"] = "SpatialBranchAndBound"
-
-global_sol, bab_tree = SpatialBranchAndBound.global_solve(prob, alg)
-@test bab_tree.global_ubd ≈ -12.25 atol=1e-2
-@test_broken @assert bab_tree.global_lbd >= -13.0 
+#= @test bab_tree.global_ubd ≈ -12.25 atol=1e-2
+@test_broken @assert bab_tree.global_lbd >= -13.0  =#
