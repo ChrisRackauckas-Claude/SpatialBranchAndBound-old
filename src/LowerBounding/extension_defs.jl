@@ -5,6 +5,8 @@ struct McCormickLP{A, B} <: AbstractLBDRoutine
 end
 
 export SumOfSquaresSDP
-struct SumOfSquaresSDP{A} <: AbstractLBDRoutine
+struct SumOfSquaresSDP{A, B} <: AbstractLBDRoutine
     alg::A  # Can be any alg compatible with JuMP
+    num_iters_per_degree_increment::B
+    init_max_degree::B
 end

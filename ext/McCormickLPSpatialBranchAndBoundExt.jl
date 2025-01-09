@@ -88,7 +88,7 @@ module McCormickLPSpatialBranchAndBoundExt
         OptimizationProblem(MC_LP_fun, u0, prob.p; lb, ub, lcons, ucons) 
     end
 
-    function SpatialBranchAndBound.get_LBD(prob, host_set, LBD_routine::SpatialBranchAndBound.McCormickLP{A, B}) where {A, B}
+    function SpatialBranchAndBound.get_LBD(prob, host_set, LBD_routine::SpatialBranchAndBound.McCormickLP{A, B}; kwargs...) where {A, B}
         MC_LP_prob = construct_MC_LBP(prob, host_set, LBD_routine.num_linearizations)
         sol_lbd = solve(MC_LP_prob, LBD_routine.alg)
         if SciMLBase.successful_retcode(sol_lbd)
