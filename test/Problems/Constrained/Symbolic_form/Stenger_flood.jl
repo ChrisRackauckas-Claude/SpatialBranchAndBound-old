@@ -1,5 +1,4 @@
-using ModelingToolkit, Symbolics, OptimizationMOI, Ipopt
-using SpatialBranchAndBound
+using ModelingToolkit, Symbolics
 
 unks = Symbolics.@variables begin
     x[1:2], [bounds=(49.0,51.0)]

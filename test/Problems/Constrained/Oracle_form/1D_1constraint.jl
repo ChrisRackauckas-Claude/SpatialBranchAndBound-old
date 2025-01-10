@@ -1,4 +1,4 @@
-using Optimization, OptimizationMOI, OptimizationOptimJL, Ipopt
+using Optimization
 using ForwardDiff
 
 using IntervalArithmetic
@@ -8,7 +8,6 @@ f(x, p = nothing) = x[1]
 xL = [-4.0]
 xU = [4.0]
 x0 = (xL .+ xU) ./ 2.0
-host_set = IntervalBox(xL, xU)
 
 g(x) = (x[1] + 1)*(3 − x[1])
 cons(res, x, p = nothing) = (res .= (x[1] + 1)*(3 − x[1]))

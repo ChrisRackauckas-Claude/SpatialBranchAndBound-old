@@ -1,4 +1,4 @@
-using Optimization, ModelingToolkit, Symbolics, OptimizationMOI, Ipopt
+using Optimization, ModelingToolkit, Symbolics
 using ForwardDiff
 
 vars = @variables begin
@@ -30,7 +30,6 @@ prob = OptimizationProblem(sysRed, unknowns(sysRed) .=> 0.01, [], cons_j=true, c
 if isdefined(Main, :all_problems)
     all_problems["MINLPLIB_ex14_1_5"] = prob
     polynomial_problems["MINLPLIB_ex14_1_5"] = prob
-    correct_obj_val["MINLPLIB_ex14_1_5"] = -3.76250149
     @info "MINLPLIB_ex14_1_5 added to problem lists"
 else
     @info "MINLPLIB_ex14_1_5 not added to problem lists"

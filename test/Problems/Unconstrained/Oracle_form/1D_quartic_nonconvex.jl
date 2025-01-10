@@ -1,20 +1,26 @@
-using Optimization, SpatialBranchAndBound, IntervalArithmetic
-using Test
+using Optimization
 using ForwardDiff
 
 f(x, p = nothing) = (x[1]^2 - 2)^2
 
 xL = [-2.5]
 xU = [2.5]
-X = IntervalBox(xL, xU)
 u0 = [0.0] # Not important for a global solver
 opt_f = OptimizationFunction(f, Optimization.AutoForwardDiff())
 
 prob = OptimizationProblem(opt_f, u0; lb = xL, ub = xU)
 
+if isdefined(Main, :all_problems)
+    all_problems["1DQuartic"] = prob
+    polynomial_problems["1DQuartic"] = prob
+    correct_obj_val["1DQuartic"] = 1.414
+    @info "1DQuartic added to problem lists"
+else
+    @info "1DQuartic not added to problem lists"
+end
 #= x_r = LinRange(xL[1], xU[1], 100)
 f_r = [f(x) for x in x_r]
-plot(x_r, f_r, label="1D quartic") =#
+#= plot(x_r, f_r, label="1D quartic") =#
 
 
 # %% 1. Interval UBD and LBD routine 
@@ -70,3 +76,4 @@ alg = SpatialBABOptimizer(;
 
 global_sol, bab_tree = SpatialBranchAndBound.global_solve(prob, alg)
 @test isapprox(only(global_sol), 1.4143898, atol = 1e-6) || isapprox(only(global_sol), -1.414, atol = 1e-3)
+ =#

@@ -1,7 +1,5 @@
-using Optimization, OptimizationMOI, OptimizationOptimJL, Ipopt
+using Optimization
 using ForwardDiff
-using Test
-
 # Original example: https://github.com/GAMS-dev/gamsworld/ GLOBALLIB benchmark suite
 
 obj_f(x, p=nothing) = 10*((x[1])^0.5 - x[2])^0.5 + (x[1] - 1)^0.5

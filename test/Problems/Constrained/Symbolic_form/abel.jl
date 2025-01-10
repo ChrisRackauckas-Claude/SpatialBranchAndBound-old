@@ -1,4 +1,4 @@
-using Optimization, ModelingToolkit, Symbolics, OptimizationMOI, Ipopt
+using Optimization, ModelingToolkit, Symbolics
 using ForwardDiff
 
 vars = @variables begin
@@ -91,6 +91,7 @@ if isdefined(Main, :all_problems)
 else
     @info "abel not added to problem lists"
 end
+
 #= 
 using SpatialBranchAndBound
 
