@@ -1,4 +1,5 @@
 using Pkg
+using OrderedCollections
 
 if abspath(Base.active_project()) == abspath(joinpath(pwd(), "Project.toml"))
     Pkg.develop(url = abspath(joinpath(@__DIR__, "../../../../SpatialBranchAndBound.jl")))
@@ -24,7 +25,10 @@ alg = SpatialBABOptimizer(;
 # Load problems: 
 include(joinpath(@__DIR__, "../../Problems/all_problems.jl" ))
 
-all_solutions = Dict()
+#= prob = all_problems["StengerFlood"]
+global_sol, bab_tree = SpatialBranchAndBound.global_solve(prob, alg) =#
+
+all_solutions = OrderedDictDict()
 for (name, prob) in all_problems
     @info "Solving $name with McCormickLP lower bounding"
     global_sol, bab_tree = SpatialBranchAndBound.global_solve(prob, alg)

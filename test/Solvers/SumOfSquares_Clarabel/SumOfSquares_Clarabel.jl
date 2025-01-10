@@ -16,8 +16,8 @@ using SpatialBranchAndBound
 ipopt_silent = OptimizationMOI.MOI.OptimizerWithAttributes(Ipopt.Optimizer,"print_level" => 0)
 
 using JuMP
-using MosekTools
-sdp_solver = OptimizationMOI.MOI.OptimizerWithAttributes(Mosek.Optimizer,"QUIET" => true, "INTPNT_CO_TOL_DFEAS" => 1e-7)
+using Clarabel
+sdp_solver = OptimizationMOI.MOI.OptimizerWithAttributes(Clarabel.Optimizer,"verbose" => false, "tol_feas" => 1e-7)
 num_iters_per_degree_increment = 5
 init_max_degree = 2
 
@@ -31,10 +31,13 @@ alg = SpatialBABOptimizer(;
     abstol =  1e-2
 )
 
+#= prob = polynomial_problems["HockSchittkowski"]
+global_sol, bab_tree = SpatialBranchAndBound.global_solve(prob, alg) =#
+
 #ENV["JULIA_DEBUG"] = "SpatialBranchAndBound"
 ENV["JULIA_DEBUG"] = "SumOfSquaresSDPSpatialBranchAndBoundExt"
 all_solutions = Dict()
-for (name, prob) in all_problems
+for (name, prob) in polynomial_problems
     @info "Solving $name with Sum Of Squares lower bounding"
     global_sol, bab_tree = SpatialBranchAndBound.global_solve(prob, alg)
     @info "Solution of $name: UBD: $(bab_tree.global_ubd), LBD: $(bab_tree.global_lbd)"

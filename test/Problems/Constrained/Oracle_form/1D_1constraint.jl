@@ -1,8 +1,6 @@
 using Optimization
 using ForwardDiff
 
-using IntervalArithmetic
-
 f(x, p = nothing) = x[1] 
 
 xL = [-4.0]
