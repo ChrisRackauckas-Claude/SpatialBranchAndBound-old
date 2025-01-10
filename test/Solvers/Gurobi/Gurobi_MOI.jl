@@ -11,19 +11,16 @@ for (name, prob) in all_problems
     @info "Solving $name with Gurobi v12"
     try 
         sol = solve(prob, solver)
+        if SciMLBase.successful_retcode(sol)
+            @info "Solution of $name: Objective: $(sol.objective)"
+        else 
+            @info "Solution of $name failed with Gurobi"
+        end
     catch e
         @show e
         @info "Solution of $name failed with OptimizationMOI.Gurobi"
         continue
     end
-        if SciMLBase.successful_retcode(sol)
-        @info "Solution of $name: Objective: $(sol.objective)"
-    else 
-        @info "Solution of $name failed with Gurobi"
-    end
+
     
 end
-
-pro
-b = polynomial_problems["HockSchittkowski"]
-sol = solve(prob, solver)

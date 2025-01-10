@@ -1,6 +1,8 @@
-polynomial_problems = Dict()
-all_problems = Dict()
-correct_obj_val = Dict()
+using OrderedCollections
+
+polynomial_problems = OrderedDict()
+all_problems = OrderedDict()
+correct_obj_val = OrderedDict()
 
 @info "Adding unconstrained problems in oracle form"
 include(joinpath(@__DIR__, "Unconstrained/Oracle_form/1D_quartic_nonconvex.jl"))
