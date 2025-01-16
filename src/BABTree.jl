@@ -42,7 +42,7 @@ function fathom!(bab_tree)
     for node in bab_tree.node_list
         if node.first.lbd >= bab_tree.global_ubd
             delete!(bab_tree.node_list, node.first)
-            @show "Fathoming: $(node)"
+            @debug "Fathoming: $(node)"
         end
     end
 end

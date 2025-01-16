@@ -16,7 +16,9 @@ include(joinpath(@__DIR__, "Constrained/Oracle_form/mathopt1.jl"))
 include(joinpath(@__DIR__, "Constrained/Oracle_form/SimpleTrig.jl"))
 
 @info "Adding constrained problems written in symbolic form"
+
 include(joinpath(@__DIR__, "Constrained/Polynomials/HockSchittkowski.jl"))
+include(joinpath(@__DIR__, "Constrained/Polynomials/2D1Constraint.jl"))
 include(joinpath(@__DIR__, "Constrained/Symbolic_form/MINLPLIB/ex14_1_5.jl"))
 include(joinpath(@__DIR__, "Constrained/Symbolic_form/MINLPLIB/st_qpk2.jl"))
 include(joinpath(@__DIR__, "Constrained/Symbolic_form/abel.jl"))

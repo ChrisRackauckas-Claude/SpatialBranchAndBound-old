@@ -32,11 +32,22 @@ alg = SpatialBABOptimizer(;
 )
 
 #ENV["JULIA_DEBUG"] = "SpatialBranchAndBound"
-ENV["JULIA_DEBUG"] = "SumOfSquaresSDPSpatialBranchAndBoundExt"
+#ENV["JULIA_DEBUG"] = "SumOfSquaresSDPSpatialBranchAndBoundExt"
 all_solutions = Dict()
 for (name, prob) in polynomial_problems
+    println()
     @info "Solving $name with Sum Of Squares lower bounding"
-    global_sol, bab_tree = SpatialBranchAndBound.global_solve(prob, alg)
-    @info "Solution of $name: UBD: $(bab_tree.global_ubd), LBD: $(bab_tree.global_lbd)"
-    all_solutions[name] = (; global_sol, bab_tree)
+    try 
+        global_sol, bab_tree = SpatialBranchAndBound.global_solve(prob, alg)
+        @info "Solution of $name: UBD: $(bab_tree.global_ubd), LBD: $(bab_tree.global_lbd)"
+        all_solutions[name] = (; global_sol, bab_tree)
+    catch e
+        @show e
+        @info "Solution of $name failed with SumOfSquaresSDP"
+        continue
+    end
 end
+
+#= prob = polynomial_problems["HockSchittkowski"]
+
+global_sol, bab_tree = SpatialBranchAndBound.global_solve(prob, alg) =#

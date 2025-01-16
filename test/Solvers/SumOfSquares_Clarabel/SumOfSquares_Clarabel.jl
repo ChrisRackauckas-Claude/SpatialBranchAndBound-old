@@ -35,11 +35,18 @@ alg = SpatialBABOptimizer(;
 global_sol, bab_tree = SpatialBranchAndBound.global_solve(prob, alg) =#
 
 #ENV["JULIA_DEBUG"] = "SpatialBranchAndBound"
-ENV["JULIA_DEBUG"] = "SumOfSquaresSDPSpatialBranchAndBoundExt"
+#ENV["JULIA_DEBUG"] = "SumOfSquaresSDPSpatialBranchAndBoundExt"
 all_solutions = Dict()
 for (name, prob) in polynomial_problems
-    @info "Solving $name with Sum Of Squares lower bounding"
-    global_sol, bab_tree = SpatialBranchAndBound.global_solve(prob, alg)
-    @info "Solution of $name: UBD: $(bab_tree.global_ubd), LBD: $(bab_tree.global_lbd)"
-    all_solutions[name] = (; global_sol, bab_tree)
+    println()
+    @info "Solving $name with Sum Of Squares lower bounding - Clarabel SDP solver"
+    try 
+        global_sol, bab_tree = SpatialBranchAndBound.global_solve(prob, alg)
+        @info "Solution of $name: UBD: $(bab_tree.global_ubd), LBD: $(bab_tree.global_lbd)"
+        all_solutions[name] = (; global_sol, bab_tree)
+    catch e
+        @show e
+        @info "Solution of $name failed with SumOfSquaresSDP - Clarabel SDP solver"
+        continue
+    end
 end

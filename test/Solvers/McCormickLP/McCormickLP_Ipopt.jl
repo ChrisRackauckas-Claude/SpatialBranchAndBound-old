@@ -18,20 +18,27 @@ alg = SpatialBABOptimizer(;
     branching_strategy = BreadthFirstSearch(),
     node_selection_strategy = HighestLBD(),
     termination_criterion = CompleteEpsilonTol(),
-    max_iters = 20,
+    max_iters = 1000,
     abstol =  1e-2
 )
 
 # Load problems: 
 include(joinpath(@__DIR__, "../../Problems/all_problems.jl" ))
 
-#= prob = all_problems["StengerFlood"]
+#= prob = all_problems["2D1Constraint"]
 global_sol, bab_tree = SpatialBranchAndBound.global_solve(prob, alg) =#
 
 all_solutions = OrderedDictDict()
 for (name, prob) in all_problems
+    println()
     @info "Solving $name with McCormickLP lower bounding"
-    global_sol, bab_tree = SpatialBranchAndBound.global_solve(prob, alg)
-    @info "Solution of $name: UBD: $(bab_tree.global_ubd), LBD: $(bab_tree.global_lbd)"
-    all_solutions[name] = (; global_sol, bab_tree)
+    try 
+        global_sol, bab_tree = SpatialBranchAndBound.global_solve(prob, alg)
+        @info "Solution of $name: UBD: $(bab_tree.global_ubd), LBD: $(bab_tree.global_lbd)"
+        all_solutions[name] = (; global_sol, bab_tree)
+    catch e
+        @show e
+        @info "Solution of $name failed with McCormickLP"
+        continue
+    end
 end

@@ -22,5 +22,4 @@ for (name, prob) in all_problems
         continue
     end
 
-    
 end
