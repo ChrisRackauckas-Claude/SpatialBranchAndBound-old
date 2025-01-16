@@ -1,9 +1,9 @@
 using Pkg
 using OrderedCollections
 
-if abspath(Base.active_project()) == abspath(joinpath(pwd(), "Project.toml"))
-    Pkg.develop(url = abspath(joinpath(@__DIR__, "../../../../SpatialBranchAndBound.jl")))
-end
+#if abspath(Base.active_project()) == abspath(joinpath(pwd(), "Project.toml"))
+    Pkg.develop(url = abspath(joinpath(@__DIR__, "../../../../../SpatialBranchAndBound.jl")))
+#end
 
 using OptimizationMOI, Ipopt, ForwardDiff
 using McCormick
@@ -23,12 +23,12 @@ alg = SpatialBABOptimizer(;
 )
 
 # Load problems: 
-include(joinpath(@__DIR__, "../../Problems/all_problems.jl" ))
+include(joinpath(@__DIR__, "../../../Problems/all_problems.jl" ))
 
 #= prob = all_problems["2D1Constraint"]
 global_sol, bab_tree = SpatialBranchAndBound.global_solve(prob, alg) =#
 
-all_solutions = OrderedDictDict()
+all_solutions = OrderedDict()
 for (name, prob) in all_problems
     println()
     @info "Solving $name with McCormickLP lower bounding"

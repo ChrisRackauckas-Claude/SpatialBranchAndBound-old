@@ -1,3 +1,6 @@
+name = "Gurobi_JuMP"
+uuid = "d9b227ba-1f0f-45fd-adcd-3b768a3eab17"
+
 [deps]
 ForwardDiff = "f6369f11-7733-5829-9624-2563aa707210"
 Gurobi = "2e9cd046-0924-5485-92f1-d5272153d98b"

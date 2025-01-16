@@ -1,7 +1,7 @@
 using OptimizationMOI, Gurobi
 using SciMLBase
 # Load problems: 
-include(joinpath(@__DIR__, "../../Problems/all_problems.jl" ))
+include(joinpath(@__DIR__, "../../../Problems/all_problems.jl" ))
 
 solver = OptimizationMOI.MOI.OptimizerWithAttributes(Gurobi.Optimizer, "TimeLimit" => 100, "Presolve" => 0, "OutputFlag" => 0)
 
