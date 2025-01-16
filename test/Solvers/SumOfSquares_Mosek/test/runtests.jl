@@ -1,10 +1,10 @@
 using Pkg
 
-if abspath(Base.active_project()) == abspath(joinpath(pwd(), "Project.toml"))
-    Pkg.develop(url = abspath(joinpath(@__DIR__, "../../../../SpatialBranchAndBound.jl")))
-end # else calling from a repo with SBAB
+#if abspath(Base.active_project()) == abspath(joinpath(pwd(), "Project.toml"))
+    Pkg.develop(url = abspath(joinpath(@__DIR__, "../../../../../SpatialBranchAndBound.jl")))
+#end # else calling from a repo with SBAB
 
-include(joinpath(@__DIR__, "../../Problems/all_problems.jl" )) 
+include(joinpath(@__DIR__, "../../../Problems/all_problems.jl" )) 
 # Note clash of @variables
 
 using DynamicPolynomials, SumOfSquares, MultivariatePolynomials
@@ -16,8 +16,8 @@ using SpatialBranchAndBound
 ipopt_silent = OptimizationMOI.MOI.OptimizerWithAttributes(Ipopt.Optimizer,"print_level" => 0)
 
 using JuMP
-using Clarabel
-sdp_solver = OptimizationMOI.MOI.OptimizerWithAttributes(Clarabel.Optimizer,"verbose" => false, "tol_feas" => 1e-7)
+using MosekTools
+sdp_solver = OptimizationMOI.MOI.OptimizerWithAttributes(Mosek.Optimizer,"QUIET" => true, "INTPNT_CO_TOL_DFEAS" => 1e-7)
 num_iters_per_degree_increment = 5
 init_max_degree = 2
 
@@ -31,22 +31,23 @@ alg = SpatialBABOptimizer(;
     abstol =  1e-2
 )
 
-#= prob = polynomial_problems["HockSchittkowski"]
-global_sol, bab_tree = SpatialBranchAndBound.global_solve(prob, alg) =#
-
 #ENV["JULIA_DEBUG"] = "SpatialBranchAndBound"
 #ENV["JULIA_DEBUG"] = "SumOfSquaresSDPSpatialBranchAndBoundExt"
 all_solutions = Dict()
 for (name, prob) in polynomial_problems
     println()
-    @info "Solving $name with Sum Of Squares lower bounding - Clarabel SDP solver"
+    @info "Solving $name with Sum Of Squares lower bounding"
     try 
         global_sol, bab_tree = SpatialBranchAndBound.global_solve(prob, alg)
         @info "Solution of $name: UBD: $(bab_tree.global_ubd), LBD: $(bab_tree.global_lbd)"
         all_solutions[name] = (; global_sol, bab_tree)
     catch e
         @show e
-        @info "Solution of $name failed with SumOfSquaresSDP - Clarabel SDP solver"
+        @info "Solution of $name failed with SumOfSquaresSDP"
         continue
     end
 end
+
+#= prob = polynomial_problems["HockSchittkowski"]
+
+global_sol, bab_tree = SpatialBranchAndBound.global_solve(prob, alg) =#

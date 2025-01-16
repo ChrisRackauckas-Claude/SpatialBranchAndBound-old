@@ -1,0 +1,1 @@
+module SumOfSquares_Mosek end

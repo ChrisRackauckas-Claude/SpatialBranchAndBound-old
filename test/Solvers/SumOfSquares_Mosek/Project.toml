@@ -1,3 +1,7 @@
+name = "SumOfSquares_Mosek"
+uuid = "94a21beb-54e7-40a0-8136-c716545d31ed"
+
+
 [deps]
 DynamicPolynomials = "7c1d4256-1411-5781-91ec-d7bc3513ac07"
 ForwardDiff = "f6369f11-7733-5829-9624-2563aa707210"
