@@ -1,15 +1,14 @@
-using Optimization, SpatialBranchAndBound
-using Plots
-using Test
+using Optimization
+
 using ForwardDiff 
 
 
 rosenbrock(x, p = [1.0, 100.0]) = (p[1] - x[1])^2 + p[2] * (x[2] - x[1]^2)^2
 xL = [-1.0, -1.0]
 xU = [1.0, 1.0]
-x_range = LinRange(xL[1], xU[1], 100)
+#= x_range = LinRange(xL[1], xU[1], 100)
 y_range = LinRange(xL[2], xU[2], 100)
-z = [rosenbrock([u1_i, u2_i]) for u1_i in x_range, u2_i  in y_range]
+z = [rosenbrock([u1_i, u2_i]) for u1_i in x_range, u2_i  in y_range] =#
 
 #surface(y_range, y_range, z, title="Rosenbrock Function")
 #p = heatmap(y_range, y_range, z, title="Rosenbrock Function")
@@ -18,11 +17,16 @@ z = [rosenbrock([u1_i, u2_i]) for u1_i in x_range, u2_i  in y_range]
 u0 = [0.0, 0.0]
 opt_f = OptimizationFunction(rosenbrock, Optimization.AutoForwardDiff())
 
-
 prob = OptimizationProblem(opt_f, u0, [1.0, 100.0]; lb = xL, ub = xU)
 
+if isdefined(Main, :all_problems)
+    all_problems["UnconstrainedRosenbrock"] = prob
+    @info "UnconstrainedRosenbrock added to problem lists"
+else
+    @info "UnconstrainedRosenbrock not added to problem lists"
+end
 
-using OptimizationMOI, Ipopt
+#= using OptimizationMOI, Ipopt
 
 prob = OptimizationProblem(opt_f, u0, [1.0, 100.0]; lb = xL, ub = xU)
 
@@ -61,4 +65,4 @@ alg = SpatialBABOptimizer(;
     abstol =  1e-6
 )
 
-global_sol, bab_tree = SpatialBranchAndBound.global_solve(prob, alg)
+global_sol, bab_tree = SpatialBranchAndBound.global_solve(prob, alg) =#

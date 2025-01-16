@@ -1,4 +1,5 @@
 name: "Tests"
+
 on:
   pull_request:
     branches:
@@ -10,21 +11,25 @@ on:
       - main
     paths-ignore:
       - 'docs/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  test:   
+  test:
     name: "Tests"
     strategy:
       fail-fast: false
       matrix:
-        group:
-          - All
-          #- SpatialBranchAndBound Add when Julia v1.12 is released
-          #- CanonicalMoments
+        solver:
+          #- Gurobi # requires license in CI 
+          - McCormickLP
+          - SumOfSquares_Clarabel
+          #- SumOfSquares_Mosek requires license in CI
         version:
           - '1'
     uses: "SciML/.github/.github/workflows/tests.yml@v1"
     with:
+      project: "test/Solvers/${{ matrix.solver }}"
       julia-version: "${{ matrix.version }}"
-      group: "${{ matrix.group }}"
-      continue-on-error: true
-    secrets: "inherit"

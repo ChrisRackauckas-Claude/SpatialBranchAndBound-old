@@ -1,4 +1,4 @@
-using Optimization, ModelingToolkit, Symbolics, OptimizationMOI, Ipopt
+using Optimization, ModelingToolkit, Symbolics
 using ForwardDiff
 
 vars = @variables begin
@@ -27,6 +27,15 @@ sysRed = structural_simplify(opt_sys)
 
 prob = OptimizationProblem(sysRed, unknowns(sysRed) .=> 0.01, [], cons_j=true, cons_h=true, grad = true, hess = true)
 
+if isdefined(Main, :all_problems)
+    all_problems["MINLPLIB_ex14_1_5"] = prob
+    polynomial_problems["MINLPLIB_ex14_1_5"] = prob
+    @info "MINLPLIB_ex14_1_5 added to problem lists"
+else
+    @info "MINLPLIB_ex14_1_5 not added to problem lists"
+end
+
+#= 
 sol_local = solve(prob, Ipopt.Optimizer())
 
 using SpatialBranchAndBound
@@ -49,3 +58,4 @@ try
 catch
     @warn "Failed to solve the problem"
 end
+ =#

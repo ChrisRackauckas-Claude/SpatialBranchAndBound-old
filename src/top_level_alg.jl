@@ -26,7 +26,7 @@ function global_solve(prob::OptimizationProblem, alg::SpatialBABOptimizer{A,B,C,
         bab_tree.num_iters += 1
         @show "Iteration: $(bab_tree.num_iters)"
         # 2. Fathom    
-        #fathom!(bab_tree)
+        fathom!(bab_tree)
         
         # 3. Update global lower bound
         set_global_lbd!(bab_tree)
@@ -43,19 +43,21 @@ function global_solve(prob::OptimizationProblem, alg::SpatialBABOptimizer{A,B,C,
         end
         
         # 6. Solve lower bounding problem: 
-        sol_lbd = get_LBD(prob, current_node.host_set, LBD_routine)
-        if sol_lbd.retcode == OPTIMAL
+        sol_lbd = get_LBD(prob, current_node.host_set, LBD_routine; num_iters = bab_tree.num_iters)
+        if sol_lbd.retcode == OPTIMAL 
             # Note the function below requires  current_node to have updated bounds for use in setting child priorities.
             @set! current_node.lbd = sol_lbd.bound
             if test_feasibility(sol_lbd.solution, prob)
                 ubd_from_lbd = prob.f(sol_lbd.solution, prob.p)
                 set_global_ubd!(bab_tree, ubd_from_lbd, sol_lbd.solution)
             end
-            
-            # 8. Branching
             if sol_lbd.bound < bab_tree.global_ubd && !isinf(sol_lbd.bound) && !isnan(sol_lbd.bound)
+                # 8. Branching
                 branch_on_node!(bab_tree, current_node, node_selection_strategy, branching_strategy)
             end
+        elseif sol_lbd.retcode == FEASIBLE || sol_lbd.retcode == UNDEFINED
+            # 8. Branching
+            branch_on_node!(bab_tree, current_node, node_selection_strategy, branching_strategy)
         end
 
     end
