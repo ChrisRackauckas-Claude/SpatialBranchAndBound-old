@@ -18,7 +18,7 @@ alg = SpatialBABOptimizer(;
     branching_strategy = BreadthFirstSearch(),
     node_selection_strategy = HighestLBD(),
     termination_criterion = CompleteEpsilonTol(),
-    max_iters = 1000,
+    max_iters = 20,
     abstol =  1e-2
 )
 
