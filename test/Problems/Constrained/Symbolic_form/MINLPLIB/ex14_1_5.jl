@@ -25,7 +25,15 @@ eqns = [
 @named opt_sys = OptimizationSystem(obj, vars, []; constraints = eqns)
 sysRed = structural_simplify(opt_sys)
 
-prob = OptimizationProblem(sysRed, unknowns(sysRed) .=> 0.01, [], cons_j=true, cons_h=true, grad = true, hess = true)
+prob = OptimizationProblem(
+    sysRed,
+    unknowns(sysRed) .=> 0.01,
+    [],
+    cons_j = true,
+    cons_h = true,
+    grad = true,
+    hess = true,
+)
 
 if isdefined(Main, :all_problems)
     all_problems["MINLPLIB_ex14_1_5"] = prob

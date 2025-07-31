@@ -10,7 +10,15 @@ _p = [1.0, 1.0]
 cons(res, x, p) = (res .= [x[1]^2 + x[2]^2, x[1] * x[2]])
 
 opt_f = OptimizationFunction(rosenbrock, Optimization.AutoForwardDiff(), cons = cons)
-prob = OptimizationProblem(opt_f, x0, _p, lb = xL, ub = xU, lcons = [-Inf, -1.0], ucons = [0.8, 2.0])
+prob = OptimizationProblem(
+    opt_f,
+    x0,
+    _p,
+    lb = xL,
+    ub = xU,
+    lcons = [-Inf, -1.0],
+    ucons = [0.8, 2.0],
+)
 
 if isdefined(Main, :polynomial_problems) && isdefined(Main, :all_problems)
     polynomial_problems["ConstrainedRosenbrock"] = prob

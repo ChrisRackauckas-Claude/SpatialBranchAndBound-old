@@ -1,7 +1,7 @@
 using Optimization
 using ForwardDiff
 
-f(x, p = nothing) = x[1] 
+f(x, p = nothing) = x[1]
 
 xL = [-4.0]
 xU = [4.0]
@@ -20,4 +20,3 @@ if isdefined(Main, :polynomial_problems) && isdefined(Main, :all_problems)
 else
     @info "1D1constraint not added to problem lists"
 end
-

@@ -1,6 +1,6 @@
 using Optimization
 
-using ForwardDiff 
+using ForwardDiff
 
 
 rosenbrock(x, p = [1.0, 100.0]) = (p[1] - x[1])^2 + p[2] * (x[2] - x[1]^2)^2

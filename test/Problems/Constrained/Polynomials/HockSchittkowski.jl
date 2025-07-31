@@ -14,7 +14,7 @@ vars = @variables begin
     x8, [bounds = (10.0, 1000.0)]
 end
 
-start_vals = (ModelingToolkit.getbounds(vars).lb .+ ModelingToolkit.getbounds(vars).ub)./2
+start_vals = (ModelingToolkit.getbounds(vars).lb .+ ModelingToolkit.getbounds(vars).ub) ./ 2
 obj = x1 + x2 + x3
 
 eqns = [
@@ -29,7 +29,15 @@ eqns = [
 @named sys = OptimizationSystem(obj, vars, []; constraints = eqns)
 sys_red = structural_simplify(sys)
 
-prob = OptimizationProblem(sys_red, vars .=> start_vals, [], cons_j=true, cons_h=true, grad = true, hess = true)
+prob = OptimizationProblem(
+    sys_red,
+    vars .=> start_vals,
+    [],
+    cons_j = true,
+    cons_h = true,
+    grad = true,
+    hess = true,
+)
 
 if isdefined(Main, :polynomial_problems) && isdefined(Main, :all_problems)
     polynomial_problems["HockSchittkowski"] = prob
