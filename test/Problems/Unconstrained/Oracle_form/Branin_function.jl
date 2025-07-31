@@ -1,7 +1,8 @@
 using Optimization
 
 # Taken from Applied Interval Analysis: Luc Jaulin, Michel Kieffer, Olivier Didrit, Eric Walter. Example 5.4.:
-branin(u,p) = (u[2] - (5.1/(4π^2))*u[1]^2 + (5/π)*u[1] - 6)^2 + 10*(1 - 1/(8π))*cos(u[1]) + 10
+branin(u, p) =
+    (u[2] - (5.1/(4π^2))*u[1]^2 + (5/π)*u[1] - 6)^2 + 10*(1 - 1/(8π))*cos(u[1]) + 10
 
 #= u_1 = LinRange(-5, 10, 100)
 u_2 = LinRange(0, 15, 100)
@@ -18,4 +19,3 @@ if isdefined(Main, :all_problems)
 else
     @info "Branin not added to problem lists"
 end
-

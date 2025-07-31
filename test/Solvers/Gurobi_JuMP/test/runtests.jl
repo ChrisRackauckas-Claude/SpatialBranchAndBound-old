@@ -1,19 +1,24 @@
 using OptimizationMOI, Gurobi
 using SciMLBase
 # Load problems: 
-include(joinpath(@__DIR__, "../../../Problems/all_problems.jl" ))
+include(joinpath(@__DIR__, "../../../Problems/all_problems.jl"))
 
-solver = OptimizationMOI.MOI.OptimizerWithAttributes(Gurobi.Optimizer, "TimeLimit" => 100, "Presolve" => 0, "OutputFlag" => 0)
+solver = OptimizationMOI.MOI.OptimizerWithAttributes(
+    Gurobi.Optimizer,
+    "TimeLimit" => 100,
+    "Presolve" => 0,
+    "OutputFlag" => 0,
+)
 
 
 for (name, prob) in all_problems
     println()
     @info "Solving $name with Gurobi v12"
-    try 
+    try
         sol = solve(prob, solver)
         if SciMLBase.successful_retcode(sol)
             @info "Solution of $name: Objective: $(sol.objective)"
-        else 
+        else
             @info "Solution of $name failed with Gurobi"
         end
     catch e
