@@ -27,7 +27,7 @@ PlotsSpatialBranchAndBoundExt = ["Plots"]
 McCormickLPSpatialBranchAndBoundExt = ["McCormick"]
 
 [compat]
-DataStructures = "0.18"
+DataStructures = "0.18, 0.19"
 Optimization = "3"
 OptimizationBase = "1"
 SafeTestsets = "0.1"
