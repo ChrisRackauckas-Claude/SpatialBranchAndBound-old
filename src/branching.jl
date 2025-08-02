@@ -20,9 +20,9 @@ function branch_on_node!(
         calc_priority(current_node, node_selection_strategy; num_iters = bab_tree.num_iters)
 
     if maximum(diam.(x1)) >= bab_tree.abstol
-        enqueue!(bab_tree.node_list, BABNode(x1, lbd, ubd) => priority)
+        push!(bab_tree.node_list, BABNode(x1, lbd, ubd) => priority)
     end
     if maximum(diam.(x2)) >= bab_tree.abstol
-        enqueue!(bab_tree.node_list, BABNode(x2, lbd, ubd) => priority)
+        push!(bab_tree.node_list, BABNode(x2, lbd, ubd) => priority)
     end
 end
