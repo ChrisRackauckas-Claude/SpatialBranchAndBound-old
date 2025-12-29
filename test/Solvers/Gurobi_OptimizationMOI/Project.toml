@@ -1,5 +1,5 @@
-name = "Gurobi_JuMP"
-uuid = "d9b227ba-1f0f-45fd-adcd-3b768a3eab17"
+name = "Gurobi_OptimizationMOI"
+uuid = "6fd4cf5f-b199-4088-b10b-56565c39a187"
 
 [deps]
 ForwardDiff = "f6369f11-7733-5829-9624-2563aa707210"
