@@ -1,17 +1,18 @@
 using ModelingToolkit, Symbolics
 
-unks = Symbolics.@variables begin
-    x[1:2], [bounds=(49.0, 51.0)]
-    y[1], [bounds=(0.0, 1.0)]
+vars = ModelingToolkit.@variables begin
+    x1, [bounds = (49.0, 51.0)]
+    x2, [bounds = (49.0, 51.0)]
+    y1, [bounds = (0.0, 1.0)]
 end
 cstrs = [
-    y[1] ≲ 1.0
-    x[1]*y[1] + x[2]*(1.0 - y[1]) ~ 50.0
+    y1 ≲ 1.0
+    x1 * y1 + x2 * (1.0 - y1) ~ 50.0
 ]
 sys = OptimizationSystem(
-    (-1.0 + y[1])*((1.0 / (18.0*sqrt((1/5000)*(54.5 - x[2]))))^(3/5)) -
-    y[1]*((1 / (18sqrt((1/5000)*(54.5 - x[1]))))^(3/5)),
-    reduce(vcat, Symbolics.scalarize.(unks)),
+    (-1.0 + y1) * ((1.0 / (18.0 * sqrt((1 / 5000) * (54.5 - x2))))^(3 / 5)) -
+    y1 * ((1 / (18sqrt((1 / 5000) * (54.5 - x1))))^(3 / 5)),
+    vars,
     [];
     constraints = cstrs,
     name = :sys,

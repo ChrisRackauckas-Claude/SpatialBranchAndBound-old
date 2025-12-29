@@ -1,5 +1,5 @@
 using DataStructures, IntervalArithmetic
-import DataStructures: popfirst!
+import DataStructures: dequeue!
 
 @kwdef struct BABNode{A,B} <: AbstractBABNode
     host_set::A # Usually ::AbstractVector{<:Interval}
