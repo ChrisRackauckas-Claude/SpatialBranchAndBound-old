@@ -7,10 +7,11 @@ Pkg.develop(url = abspath(joinpath(@__DIR__, "../../../../../SpatialBranchAndBou
 
 using OptimizationMOI, Ipopt, ForwardDiff
 using McCormick
+using Test
 
 using SpatialBranchAndBound
 
-# Load algorithm: 
+# Load algorithm:
 ipopt_silent =
     OptimizationMOI.MOI.OptimizerWithAttributes(Ipopt.Optimizer, "print_level" => 0)
 alg = SpatialBABOptimizer(;
@@ -23,23 +24,35 @@ alg = SpatialBABOptimizer(;
     abstol = 1e-2,
 )
 
-# Load problems: 
+# Load problems:
 include(joinpath(@__DIR__, "../../../Problems/all_problems.jl"))
 
-#= prob = all_problems["2D1Constraint"]
-global_sol, bab_tree = SpatialBranchAndBound.global_solve(prob, alg) =#
-
 all_solutions = OrderedDict()
-for (name, prob) in all_problems
-    println()
-    @info "Solving $name with McCormickLP lower bounding"
-    try
-        global_sol, bab_tree = SpatialBranchAndBound.global_solve(prob, alg)
-        @info "Solution of $name: UBD: $(bab_tree.global_ubd), LBD: $(bab_tree.global_lbd)"
-        all_solutions[name] = (; global_sol, bab_tree)
-    catch e
-        @show e
-        @info "Solution of $name failed with McCormickLP"
-        continue
+@testset "McCormickLP lower bounding" begin
+    # Every problem definition must load; a broken definition is a real failure,
+    # not something to be silently skipped.
+    @testset "problem definitions load" begin
+        for (path, err) in failed_problem_loads
+            @error "Problem failed to load: $path" exception = err
+        end
+        @test isempty(failed_problem_loads)
+    end
+
+    for (name, prob) in all_problems
+        println()
+        @info "Solving $name with McCormickLP lower bounding"
+        @testset "$name" begin
+            global_sol, bab_tree = SpatialBranchAndBound.global_solve(prob, alg)
+            @info "Solution of $name: UBD: $(bab_tree.global_ubd), LBD: $(bab_tree.global_lbd)"
+            all_solutions[name] = (; global_sol, bab_tree)
+
+            # A successful global solve must produce a finite feasible upper bound,
+            # a valid (non-NaN) lower bound that does not exceed the upper bound, and
+            # a finite incumbent solution vector.
+            @test isfinite(bab_tree.global_ubd)
+            @test !isnan(bab_tree.global_lbd)
+            @test bab_tree.global_lbd <= bab_tree.global_ubd + alg.abstol
+            @test all(isfinite, global_sol)
+        end
     end
 end
