@@ -9,10 +9,11 @@ include(joinpath(@__DIR__, "../../../Problems/all_problems.jl"))
 
 using DynamicPolynomials, SumOfSquares, MultivariatePolynomials
 using OptimizationMOI, Ipopt, ForwardDiff
+using Test
 
 using SpatialBranchAndBound
 
-# Load algorithm: 
+# Load algorithm:
 ipopt_silent =
     OptimizationMOI.MOI.OptimizerWithAttributes(Ipopt.Optimizer, "print_level" => 0)
 
@@ -40,22 +41,32 @@ alg = SpatialBABOptimizer(;
     abstol = 1e-2,
 )
 
-#= prob = polynomial_problems["HockSchittkowski"]
-global_sol, bab_tree = SpatialBranchAndBound.global_solve(prob, alg) =#
-
-#ENV["JULIA_DEBUG"] = "SpatialBranchAndBound"
-#ENV["JULIA_DEBUG"] = "SumOfSquaresSDPSpatialBranchAndBoundExt"
 all_solutions = Dict()
-for (name, prob) in polynomial_problems
-    println()
-    @info "Solving $name with Sum Of Squares lower bounding - Clarabel SDP solver"
-    try
-        global_sol, bab_tree = SpatialBranchAndBound.global_solve(prob, alg)
-        @info "Solution of $name: UBD: $(bab_tree.global_ubd), LBD: $(bab_tree.global_lbd)"
-        all_solutions[name] = (; global_sol, bab_tree)
-    catch e
-        @show e
-        @info "Solution of $name failed with SumOfSquaresSDP - Clarabel SDP solver"
-        continue
+@testset "SumOfSquaresSDP lower bounding - Clarabel SDP solver" begin
+    # Every problem definition must load; a broken definition is a real failure,
+    # not something to be silently skipped.
+    @testset "problem definitions load" begin
+        for (path, err) in failed_problem_loads
+            @error "Problem failed to load: $path" exception = err
+        end
+        @test isempty(failed_problem_loads)
+    end
+
+    for (name, prob) in polynomial_problems
+        println()
+        @info "Solving $name with Sum Of Squares lower bounding - Clarabel SDP solver"
+        @testset "$name" begin
+            global_sol, bab_tree = SpatialBranchAndBound.global_solve(prob, alg)
+            @info "Solution of $name: UBD: $(bab_tree.global_ubd), LBD: $(bab_tree.global_lbd)"
+            all_solutions[name] = (; global_sol, bab_tree)
+
+            # A successful global solve must produce a finite feasible upper bound,
+            # a valid (non-NaN) lower bound that does not exceed the upper bound, and
+            # a finite incumbent solution vector.
+            @test isfinite(bab_tree.global_ubd)
+            @test !isnan(bab_tree.global_lbd)
+            @test bab_tree.global_lbd <= bab_tree.global_ubd + alg.abstol
+            @test all(isfinite, global_sol)
+        end
     end
 end
