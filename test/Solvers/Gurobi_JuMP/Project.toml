@@ -10,4 +10,11 @@ Optimization = "7f7a1694-90dd-40f0-9382-eb1efda571ba"
 OptimizationMOI = "fd9f6733-72f4-499f-8506-86b2bdd0dea1"
 OrderedCollections = "bac558e1-5e72-5ebc-8fee-abe8a469f55d"
 SciMLBase = "0bca4576-84f4-4d90-8ffe-ffa030f20462"
+SpatialBranchAndBound = "53ae7ec7-eb38-4214-b1c5-4eaf32291b8f"
 Symbolics = "0c5d862f-8b57-4792-8d23-62f2024744c7"
+
+[compat]
+SpatialBranchAndBound = "0.1"
+
+[sources]
+SpatialBranchAndBound = {path = "../../.."}

@@ -28,11 +28,14 @@ McCormickLPSpatialBranchAndBoundExt = ["McCormick"]
 
 [compat]
 DataStructures = "0.18, 0.19"
+IntervalArithmetic = "0.20 - 1"
+ModelingToolkit = "9.81 - 11"
 Optimization = "3"
 OptimizationBase = "1"
 SafeTestsets = "0.1"
 SciMLBase = "2"
 Setfield = "1"
+Symbolics = "6.37 - 7"
 julia = "1.10"
 
 [extras]

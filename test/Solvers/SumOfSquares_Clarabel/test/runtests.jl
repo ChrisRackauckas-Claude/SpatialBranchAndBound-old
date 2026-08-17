@@ -1,9 +1,3 @@
-using Pkg
-
-#if abspath(Base.active_project()) == abspath(joinpath(pwd(), "Project.toml"))
-Pkg.develop(url = abspath(joinpath(@__DIR__, "../../../../../SpatialBranchAndBound.jl")))
-#end # else calling from a repo with SBAB
-
 include(joinpath(@__DIR__, "../../../Problems/all_problems.jl"))
 # Note clash of @variables
 

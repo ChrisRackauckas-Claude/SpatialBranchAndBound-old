@@ -1,10 +1,3 @@
-using Pkg
-using OrderedCollections
-
-#if abspath(Base.active_project()) == abspath(joinpath(pwd(), "Project.toml"))
-Pkg.develop(url = abspath(joinpath(@__DIR__, "../../../../../SpatialBranchAndBound.jl")))
-#end
-
 using OptimizationMOI, Ipopt, ForwardDiff
 using McCormick
 
